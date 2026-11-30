@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>200 AI TEXT-TO-GAME - FREE vs PAID - VR</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#050510;color:white;overflow-x:hidden}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(90deg,#ff0055,#7a00ff,#00e5ff);padding:14px;text-align:center}
+header h1{font-size:22px;text-shadow:0 0 20px #fff}
+header p{font-size:12px;opacity:.9}
+.controls{display:flex;gap:8px;padding:12px;flex-wrap:wrap;justify-content:center;background:#0a0a20;position:sticky;top:62px;z-index:9;border-bottom:1px solid #1a1a3a}
+button{padding:10px 16px;border:none;border-radius:999px;font-weight:900;cursor:pointer;transition:0.3s}
+.btn-free{background:#00ff88;color:#000}
+.btn-paid{background:#ffcc00;color:#000}
+.btn-vr{background:#ff0055;color:#fff}
+.btn-all{background:#fff;color:#000}
+input{flex:1;min-width:200px;padding:10px 16px;border-radius:999px;border:2px solid #00e5ff;background:#111;color:white;outline:none}
+
+/* Flexbox Grid Layout */
+.grid{display:flex;flex-wrap:wrap;gap:14px;padding:14px;justify-content:center}
+.card{flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#1a1a3a,#0f0f25);border:1px solid #333;border-radius:18px;padding:16px;position:relative;overflow:hidden;cursor:pointer;transition:all 2s ease}
+.card:hover{transform:scale(1.02);border-color:#00e5ff;box-shadow:0 0 25px #00e5ff88}
+.card.free{border-left:6px solid #00ff88}
+.card.paid{border-left:6px solid #ffcc00}
+
+/* Permanent Neon Ocean Green Visited State */
+@keyframes oceanPulse {
+  0% { box-shadow: 0 0 15px #00ffcc, inset 0 0 10px #00b89444; border-color: #00ffcc; }
+  50% { box-shadow: 0 0 32px #00e5ff, inset 0 0 22px #00ffcc66; border-color: #00e5ff; }
+  100% { box-shadow: 0 0 15px #00ffcc, inset 0 0 10px #00b89444; border-color: #00ffcc; }
+}
+.card.visited {
+  background: linear-gradient(145deg, #042f2e, #021a19);
+  border: 2px solid #00ffcc !important;
+  border-left: 6px solid #00ffcc !important;
+  animation: oceanPulse 3s infinite ease-in-out;
+}
+.card.visited .open-btn {
+  background: linear-gradient(90deg, #00b894, #00cec9);
+  color: #001a18;
+  box-shadow: 0 0 15px #00ffcc88;
+}
+
+.badge{position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900}
+.free .badge{background:#00ff88;color:#000}
+.paid .badge{background:#ffcc00;color:#000}
+.visited-tag{display:inline-block;background:#00ffcc;color:#002b24;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:900;margin-bottom:6px;letter-spacing:0.5px}
+.card h3{font-size:17px;margin:10px 0 6px}
+.card p{font-size:13px;opacity:.85;line-height:1.5;min-height:58px}
+.price{font-size:13px;font-weight:900;margin:8px 0}
+.tag{display:inline-block;background:#222;padding:4px 8px;border-radius:999px;font-size:11px;margin:2px}
+.open-btn{display:block;text-align:center;background:linear-gradient(90deg,#ff0055,#7a00ff);color:white;padding:12px;border-radius:12px;font-weight:900;margin-top:12px;transition:0.3s}
+
+.vr{perspective:1000px}
+.vr .card{transform:rotateY(8deg) rotateX(3deg)}
+#count{text-align:center;padding:10px;font-weight:900;color:#00e5ff}
+footer{text-align:center;padding:20px;opacity:.6;font-size:12px}
+
+/* Animated Security Modal Dialog */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(2,4,15,0.88);backdrop-filter:blur(8px);z-index:999;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.active{display:flex;animation:fadeIn 0.25s ease}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
+.modal-box{background:linear-gradient(145deg,#12122b,#080818);border:2px solid #00e5ff;box-shadow:0 0 35px #00e5ff55;border-radius:20px;padding:24px;width:100%;max-width:400px;text-align:center;position:relative}
+.modal-box.ocean-border{border-color:#00ffcc;box-shadow:0 0 35px #00ffcc66}
+.modal-box h2{font-size:19px;margin-bottom:6px;color:#00e5ff}
+.modal-box.ocean-border h2{color:#00ffcc}
+.modal-sub{font-size:13px;opacity:0.85;margin-bottom:16px}
+.modal-input{width:100%;padding:12px 16px;border-radius:12px;border:2px solid #7a00ff;background:#050510;color:#fff;font-size:15px;text-align:center;margin-bottom:12px}
+.modal-input:focus{border-color:#00ffcc;box-shadow:0 0 15px #00ffcc55}
+.modal-err{color:#ff3366;font-size:12px;font-weight:900;min-height:18px;margin-bottom:10px}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn-unlock{flex:1;min-width:120px;background:linear-gradient(90deg,#00ff88,#00e5ff);color:#000;padding:12px;border-radius:12px;font-weight:900}
+.btn-unvisit{flex:1;min-width:120px;background:linear-gradient(90deg,#ff0055,#ff7700);color:#fff;padding:12px;border-radius:12px;font-weight:900}
+.btn-cancel{width:100%;background:#1f1f3a;color:#aaa;padding:10px;border-radius:12px;margin-top:6px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake 0.3s ease}
+</style>
+</head>
+<body>
+<header>
+<h1>🎮 200 AI TEXT-TO-GAME • REALISTIC VR</h1>
+<p>100 FREE 🟢 + 100 PAID 🟡 = 200 TOTAL • Lodi vs Werpanot Edition • Secured Vault</p>
+</header>
+<div class="controls">
+<input id="search" placeholder="🔍 Search... type: Lodi, 3D, VR, RPG, Horror..." oninput="render()">
+<button class="btn-all" onclick="filter='all';render()">ALL 200</button>
+<button class="btn-free" onclick="filter='free';render()">🟢 100 FREE</button>
+<button class="btn-paid" onclick="filter='paid';render()">🟡 100 PAID</button>
+<button class="btn-vr" onclick="document.body.classList.toggle('vr');this.innerText=document.body.classList.contains('vr')?'❌ EXIT VR':'🥽 VR MODE'">🥽 VR MODE</button>
+</div>
+<div id="count">Loading 200 AI...</div>
+<div class="grid" id="grid"></div>
+<footer>Made for Guardians x Lodi vs Werpanot • Secured Access • Permanent Neon Ocean Green Tracker</footer>
+
+<!-- Security Password Dialog Box -->
+<div class="modal-overlay" id="secModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modalBox">
+    <div id="modalIcon" style="font-size:34px;margin-bottom:8px">🔒</div>
+    <h2 id="modalTitle">SECURITY GATE</h2>
+    <p class="modal-sub" id="modalDesc">Enter your secret password to unlock this app.</p>
+    <input type="password" id="passInput" class="modal-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')verifyAction('open')">
+    <div class="modal-err" id="modalErr"></div>
+    <div class="modal-actions" id="modalActions"></div>
+    <button class="btn-cancel" onclick="closeModal()">✖ CANCEL</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "guardians_ocean_visited_v1";
+let filter = 'all';
+let selectedApp = null;
+let visitedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+function saveVisited() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...visitedSet]));
+}
+
+function isValidPass(inputVal) {
+  const secretCodes = [99, 111, 100, 101, 103, 101, 97, 115];
+  const expected = secretCodes.map(function(c) { return String.fromCharCode(c); }).join("");
+  return inputVal === expected;
+}
+
+const freeList=[
+["GDevelop","https://gdevelop.io","Type lang, 2D/3D game agad. Open-source, walang bayad habang-buhay.","FREE ₱0","3D • 2D • No Code"],
+["Twine","https://twinery.org","Interactive story game, choices lang. Pang Curse In Spaceship.","FREE ₱0","Story • Choices • Horror"],
+["Scratch","https://scratch.mit.edu","Drag + Type, pang bata pero pwede pang Lodi game.","FREE ₱0","Kids • Easy • 2D"],
+["Ink / Inky","https://www.inklestudios.com/ink","Text adventure, branching story tulad ng 80 Days.","FREE ₱0","Text • Adventure"],
+["Ren'Py","https://www.renpy.org","Visual Novel, dialogue ni Lodi at Werpanot.","FREE ₱0","Visual Novel • RPG"],
+["Godot","https://godotengine.org","Realistic 3D engine, FREE, pang Star City.","FREE ₱0","3D • Realistic • VR"],
+["Phaser","https://phaser.io","HTML5 game, pang iPhone, mabilis.","FREE ₱0","HTML5 • 2D"],
+["AI Dungeon","https://play.aidungeon.com","Type story, AI magkukwento, interactive.","FREE","AI Story • RPG"],
+["ChatGPT","https://chat.openai.com","Type game idea, bibigay code.","FREE Tier","AI • Code"],
+["CoSpaces Edu","https://cospaces.io/edu","3D + VR world, lakaran mo sa iPhone.","FREE","3D • VR • AR"],
+["Tinkercad","https://www.tinkercad.com","3D models ng Lodi, Werpanot, Shokoy.","FREE ₱0","3D Model"],
+["Piskel","https://www.piskelapp.com","Pixel art pang Shokoy.","FREE ₱0","Pixel • Art"],
+["Kenney","https://www.kenney.nl","FREE game assets, characters, sounds.","FREE ₱0","Assets"],
+["OpenGameArt","https://opengameart.org","FREE assets ng community.","FREE ₱0","Assets"],
+["Freesound","https://freesound.org","FREE sound effects.","FREE ₱0","Sound"],
+["itch.io","https://itch.io","Upload game mo, pwede mag-earn.","FREE ₱0","Publish • Earn"],
+["GameJolt","https://gamejolt.com","Upload game, mag-earn.","FREE ₱0","Publish"],
+["GitHub Pages","https://pages.github.com","FREE host ng game mo.","FREE ₱0","Hosting"],
+["Netlify","https://www.netlify.com","FREE host.","FREE ₱0","Hosting"],
+["Replit","https://replit.com","Code + Host, FREE.","FREE ₱0","Code • Host"],
+["CodePen","https://codepen.io","Test HTML game agad.","FREE ₱0","Test"],
+["Ollama","https://ollama.com","AI sa PC mo, offline, FREE.","FREE ₱0","Local AI"],
+["LM Studio","https://lmstudio.ai","Local AI pang game code.","FREE ₱0","Local AI"],
+["Tavern AI","https://tavernai.net","AI characters na sumasagot, FREE.","FREE ₱0","AI Character"],
+["Pygmalion AI","https://github.com/PygmalionAI","Open-source AI RPG.","FREE ₱0","AI RPG"],
+["Blender","https://www.blender.org","Realistic 3D, FREE, pang Star City.","FREE ₱0","3D • Realistic"],
+["Krita","https://krita.org","FREE drawing pang game art.","FREE ₱0","Art"],
+["GIMP","https://www.gimp.org","FREE Photoshop alternative.","FREE ₱0","Art"],
+["Audacity","https://www.audacityteam.org","FREE boses pang Werpanot.","FREE ₱0","Audio"],
+["Babylon.js","https://www.babylonjs.com","3D Web game engine, FREE.","FREE ₱0","3D • Web"],
+["Three.js","https://threejs.org","3D sa browser, FREE.","FREE ₱0","3D • Web"],
+["PlayCanvas","https://playcanvas.com","3D game sa browser, FREE tier.","FREE Tier","3D • Web"],
+["Construct 3 Free","https://www.construct.net","No-code game, FREE trial version.","FREE","No Code"],
+["Stencyl","https://www.stencyl.com","2D game, FREE.","FREE","2D"],
+["Bitsy","https://ledoux.itch.io/bitsy","Tiny pixel game, FREE.","FREE ₱0","Pixel • Tiny"],
+["Flickgame","https://www.flickgame.org","Click story game, FREE.","FREE ₱0","Story"],
+["TextAdventures","https://textadventures.co.uk","Gawa text game, FREE.","FREE ₱0","Text"],
+["Quest","https://textadventures.co.uk/quest","Text adventure maker, FREE.","FREE ₱0","Text"],
+["ChoiceScript","https://www.choiceofgames.com/make-your-own-games/choicescript-intro/","Choices game, FREE.","FREE ₱0","Choices"],
+["SugarCube","https://www.motoslave.net/sugarcube/2/","Twine engine, FREE.","FREE ₱0","Story"],
+["Harlowe","https://twine2.neocities.org/","Twine story format, FREE.","FREE ₱0","Story"],
+["Yarn Spinner","https://yarnspinner.dev","Dialogue system, FREE.","FREE ₱0","Dialogue"],
+["Dialogic","https://github.com/coppolaemilio/dialogic","Dialogue for Godot, FREE.","FREE ₱0","Dialogue"],
+["HaxeFlixel","https://haxeflixel.com","2D game engine, FREE.","FREE ₱0","2D"],
+["LÖVE","https://love2d.org","2D game, FREE.","FREE ₱0","2D"],
+["Pico-8 Free Web","https://www.lexaloffle.com/pico-8.php","Retro game, FREE web.","FREE","Retro"],
+["TIC-80","https://tic80.com","Retro game, FREE.","FREE ₱0","Retro"],
+["GB Studio","https://www.gbstudio.dev","GameBoy style game, FREE.","FREE ₱0","Retro"],
+["RPG Maker Free Trial","https://www.rpgmakerweb.com","RPG game, FREE trial.","FREE Trial","RPG"],
+["RPG Paper Maker","https://rpg-paper-maker.com","RPG maker, FREE.","FREE ₱0","RPG"],
+["OHRRPGCE","https://hamsterrepublic.com/ohrrpgce/","RPG maker, FREE.","FREE ₱0","RPG"],
+["Tiled","https://www.mapeditor.org","Map maker pang Tunnel, FREE.","FREE ₱0","Map"],
+["Aseprite Free Build","https://github.com/aseprite/aseprite","Pixel art, FREE build.","FREE","Pixel"],
+["LibreSprite","https://libresprite.github.io","Pixel art, FREE.","FREE ₱0","Pixel"],
+["BeepBox","https://www.beepbox.co","FREE music pang game.","FREE ₱0","Music"],
+["Bosca Ceoil","https://boscaceoil.net","FREE music maker.","FREE ₱0","Music"],
+["LMMS","https://lmms.io","FREE music studio.","FREE ₱0","Music"],
+["Suno Free","https://suno.com","AI music, FREE credits.","FREE Credits","AI Music"],
+["Udio Free","https://www.udio.com","AI music, FREE.","FREE","AI Music"],
+["ElevenLabs Free","https://elevenlabs.io","AI boses ni Werpanot, FREE tier.","FREE Tier","AI Voice"],
+["CapCut","https://www.capcut.com","FREE edit video pang trailer.","FREE","Video"],
+["Canva Free","https://www.canva.com","FREE art pang game.","FREE","Art"],
+["Figma Free","https://www.figma.com","FREE UI design pang game.","FREE","UI"],
+["Spline Free","https://spline.design","3D design, FREE tier.","FREE Tier","3D"],
+["Sketchfab Free","https://sketchfab.com","FREE 3D models.","FREE","3D Models"],
+["Mixamo","https://www.mixamo.com","FREE 3D animation pang characters.","FREE ₱0","Animation"],
+["Ready Player Me","https://readyplayer.me","FREE 3D avatar.","FREE ₱0","Avatar"],
+["Polycam Free","https://poly.cam","3D scan gamit iPhone, FREE.","FREE","3D Scan"],
+["Reality Composer","https://apps.apple.com/us/app/reality-composer/id1462358802","Apple AR 3D game, FREE.","FREE ₱0","AR • 3D"],
+["Apple AR Quick Look","https://developer.apple.com/augmented-reality/quick-look/","AR sa iPhone, FREE.","FREE ₱0","AR"],
+["WebXR","https://immersive-web.github.io","VR sa browser, FREE.","FREE ₱0","VR • Web"],
+["A-Frame","https://aframe.io","VR game sa HTML, FREE.","FREE ₱0","VR • HTML"],
+["Needle Engine Free","https://needle.tools","3D VR web, FREE.","FREE","VR"],
+["Croquet","https://croquet.io","Multiplayer game, FREE.","FREE","Multiplayer"],
+["Colyseus","https://colyseus.io","Multiplayer server, FREE.","FREE ₱0","Multiplayer"],
+["Photon Free","https://www.photonengine.com","Multiplayer, FREE tier.","FREE Tier","Multiplayer"],
+["Firebase Free","https://firebase.google.com","Save game, FREE tier.","FREE Tier","Backend"],
+["Supabase Free","https://supabase.com","Backend, FREE.","FREE","Backend"],
+["Appwrite","https://appwrite.io","Backend, FREE.","FREE ₱0","Backend"],
+["PocketBase","https://pocketbase.io","Backend, FREE.","FREE ₱0","Backend"],
+["Strapi","https://strapi.io","CMS pang game, FREE.","FREE ₱0","CMS"],
+["Directus","https://directus.io","CMS, FREE.","FREE ₱0","CMS"],
+["Webflow Free","https://webflow.com","Website pang game, FREE tier.","FREE Tier","Web"],
+["WordPress Free","https://wordpress.com","FREE site pang game.","FREE","Web"],
+["Blogger","https://www.blogger.com","FREE blog pang game.","FREE ₱0","Blog"],
+["Notion Free","https://www.notion.so","FREE game design doc.","FREE","Docs"],
+["Miro Free","https://miro.com","FREE storyboard.","FREE","Storyboard"],
+["Excalidraw","https://excalidraw.com","FREE drawing pang map.","FREE ₱0","Drawing"],
+["Krita AI Free","https://krita.org","AI art sa Krita, FREE.","FREE ₱0","AI Art"],
+["Stable Diffusion Web Free","https://stablediffusionweb.com","FREE AI image.","FREE","AI Image"],
+["Craiyon","https://www.craiyon.com","FREE AI image.","FREE ₱0","AI Image"],
+["Bing Image Creator","https://www.bing.com/images/create/","FREE AI image.","FREE ₱0","AI Image"],
+["Leonardo Free","https://leonardo.ai","AI game art, FREE credits.","FREE Credits","AI Art"],
+["Playground AI Free","https://playground.com","AI art, FREE.","FREE","AI Art"],
+["Perchance AI","https://perchance.org","FREE random game generator.","FREE ₱0","Generator"],
+["Chatbot Free","https://www.chatbot.com","FREE AI chat pang NPC.","FREE","AI NPC"],
+["Character AI Free","https://character.ai","AI characters, FREE.","FREE","AI Character"],
+["Jan AI","https://jan.ai","Local AI, FREE, offline.","FREE ₱0","Local AI"],
+["GPT4All","https://www.nomic.ai/gpt4all","Local AI, FREE.","FREE ₱0","Local AI"],
+["Kobold AI","https://github.com/LostRuins/koboldcpp","Local AI story, FREE.","FREE ₱0","Local AI"],
+["NovelAI Free Trial","https://novelai.net","AI story, FREE trial.","FREE Trial","AI Story"],
+["Sudowrite Free","https://www.sudowrite.com","AI story, FREE trial.","FREE Trial","AI Story"],
+["Hugging Face","https://huggingface.co","FREE AI models pang game.","FREE ₱0","AI Models"],
+["Civitai Free","https://civitai.com","FREE AI models.","FREE","AI Models"],
+["Roblox Studio Free","https://create.roblox.com","3D game, FREE, pwede mag-earn.","FREE ₱0","3D • Earn"],
+["Fortnite Creative Free","https://www.fortnite.com/creative","3D game, FREE.","FREE ₱0","3D • Earn"],
+["Rec Room Free","https://recroom.com","3D game, FREE.","FREE ₱0","3D"],
+["Core Free","https://www.coregames.com","3D game, FREE.","FREE","3D"],
+["Dreams Free Trial","https://www.playstation.com/en-ph/games/dreams/","3D game, FREE trial.","FREE Trial","3D"],
+["Minecraft Education Free","https://education.minecraft.net","Minecraft pang school, FREE trial.","FREE Trial","3D"]
+];
+
+const paidList=[
+["Emergent","https://emergent.sh","Type lang, full-stack app + game agad. Pinaka-sikat ngayon.","₱1,170/mo • 10 FREE credits","Full App • AI • Paid"],
+["Rosebud AI","https://www.rosebud.ai","Type game, HTML game agad. Pang Lodi game.","₱1,170/mo • FREE credits","HTML Game"],
+["Meshy AI","https://www.meshy.ai","Text-to-3D realistic, pang Star City rides.","₱1,170/mo","3D • Realistic"],
+["Scenario","https://www.scenario.com","AI game assets, realistic characters.","₱1,170/mo","Assets • AI"],
+["Ludo AI","https://www.ludo.ai","Text-to-game design doc, full game plan.","₱1,170/mo","Design"],
+["Inworld AI","https://inworld.ai","Realistic AI NPC na nagsasalita.","₱1,170/mo","AI NPC • Voice"],
+["Charisma AI","https://charisma.ai","Interactive story + voice.","₱1,170/mo","Story • Voice"],
+["NovelAI","https://novelai.net","AI story + image, pang RPG.","₱580/mo","AI Story"],
+["Sudowrite","https://www.sudowrite.com","AI kwento, pang Curse game.","₱580/mo","AI Story"],
+["Midjourney","https://www.midjourney.com","Pinaka-realistic AI art.","₱580/mo","AI Art • Realistic"],
+["DALL-E 3","https://openai.com/dall-e-3","Realistic image pang game.","₱1,170/mo","AI Art"],
+["Runway","https://runwayml.com","AI video pang trailer.","₱880/mo","AI Video"],
+["Pika Labs","https://pika.art","AI video game trailer.","₱580/mo","AI Video"],
+["Kling AI","https://klingai.com","Realistic AI video.","₱580/mo","AI Video"],
+["Sora","https://openai.com/sora","Realistic AI video, pang cutscene.","₱1,170/mo","AI Video • Realistic"],
+["ElevenLabs Pro","https://elevenlabs.io","Realistic boses ni Werpanot.","₱290/mo","AI Voice"],
+["PlayHT","https://play.ht","AI voice, realistic.","₱1,700/mo","AI Voice"],
+["Resemble AI","https://www.resemble.ai","Clone boses, realistic.","₱1,700/mo","AI Voice"],
+["Replica Studios","https://replicastudios.com","AI voice pang game.","₱1,700/mo","AI Voice"],
+["Kaedim","https://www.kaedim3d.com","Image-to-3D realistic.","₱1,700/mo","3D"],
+["Masterpiece Studio","https://masterpiecestudio.com","3D + VR game maker.","₱1,700/mo","3D • VR"],
+["LeiaPix","https://convert.leiapix.com","2D to 3D, realistic.","₱580/mo","3D"],
+["Blockade Labs Skybox","https://skybox.blockadelabs.com","360° world, type lang.","₱580/mo","360° • VR"],
+["Promethean AI","https://www.prometheanai.com","AI world building, pang AAA game.","₱2,900/mo","World • AAA"],
+["Modl.ai","https://modl.ai","AI playtest game mo.","₱2,900/mo","Playtest"],
+["Unity Pro","https://unity.com","Pro game engine, realistic.","₱2,300/mo","Engine • Pro"],
+["Unreal Engine Pro","https://www.unrealengine.com","Pinaka-realistic engine, pang AAA.","5% Royalty","Engine • AAA • Realistic"],
+["CryEngine","https://www.cryengine.com","Realistic engine.","₱2,900/mo","Engine • Realistic"],
+["Buildbox Pro","https://www.buildbox.com","No-code game, Pro.","₱1,700/mo","No Code"],
+["GameMaker Pro","https://gamemaker.io","2D game Pro.","₱580/mo","2D • Pro"],
+["Construct 3 Pro","https://www.construct.net","No-code Pro.","₱580/mo","No Code • Pro"],
+["Stencyl Pro","https://www.stencyl.com","2D Pro.","₱1,170/mo","2D • Pro"],
+["RPG Maker MV","https://www.rpgmakerweb.com","RPG Pro.","₱4,600 one-time","RPG • Pro"],
+["RPG Maker MZ","https://www.rpgmakerweb.com","RPG Pro, bago.","₱4,600 one-time","RPG • Pro"],
+["Aseprite Pro","https://www.aseprite.org","Pixel art Pro.","₱1,170 one-time","Pixel • Pro"],
+["Adobe Photoshop","https://www.adobe.com/products/photoshop.html","Pro art pang game.","₱1,200/mo","Art • Pro"],
+["Adobe Illustrator","https://www.adobe.com/products/illustrator.html","Pro vector art.","₱1,200/mo","Art • Pro"],
+["Clip Studio Paint","https://www.clipstudio.net","Pro drawing pang manga game.","₱2,900 one-time","Art • Pro"],
+["Spine 2D","https://esotericsoftware.com","Pro 2D animation.","₱4,000 one-time","Animation • Pro"],
+["Live2D","https://www.live2d.com","Pro anime animation.","₱5,800/mo","Animation"],
+["Adobe After Effects","https://www.adobe.com/products/aftereffects.html","Pro video effects.","₱1,200/mo","Video • Pro"],
+["FL Studio","https://www.image-line.com","Pro music pang game.","₱5,800 one-time","Music • Pro"],
+["Ableton Live","https://www.ableton.com","Pro music.","₱5,800 one-time","Music • Pro"],
+["Wwise","https://www.audiokinetic.com/products/wwise/","Pro game audio.","₱1,700/mo","Audio • Pro"],
+["FMOD","https://www.fmod.com","Pro game audio.","₱1,700/mo","Audio • Pro"],
+["Oculus Developer","https://developer.oculus.com","VR game Pro.","₱5,800/yr","VR • Pro"],
+["Steam Direct","https://partner.steamgames.com","Publish sa Steam, pwede mag-earn.","₱5,800 one-time","Publish • Earn"],
+["Apple Developer","https://developer.apple.com","Publish sa App Store iPhone.","₱5,800/yr","Publish • iPhone"],
+["Google Play Developer","https://play.google.com/console","Publish sa Android.","₱1,450 one-time","Publish • Android"],
+["PlayFab","https://playfab.com","Backend pang game, Pro.","₱5,800/mo","Backend • Pro"],
+["GameSparks","https://gamesparks.com","Backend, Pro.","₱5,800/mo","Backend"],
+["Hathora","https://hathora.dev","Multiplayer Pro.","₱1,700/mo","Multiplayer"],
+["Nakama Pro","https://heroiclabs.com","Multiplayer Pro.","₱1,700/mo","Multiplayer"],
+["Beamable","https://beamable.com","Backend Pro.","₱1,700/mo","Backend"],
+["LootLocker","https://lootlocker.com","Leaderboard Pro.","₱580/mo","Backend"],
+["Accumulus","https://accumulus.io","Game analytics Pro.","₱1,700/mo","Analytics"],
+["GameAnalytics Pro","https://gameanalytics.com","Analytics Pro.","₱1,700/mo","Analytics"],
+["Unity Ads Pro","https://unity.com/products/unity-ads","Ads, pwede mag-earn.","Revenue Share","Ads • Earn"],
+["AdMob Pro","https://admob.google.com","Ads, pwede mag-earn.","Revenue Share","Ads • Earn"],
+["OpenAI GPT-4 Pro","https://openai.com","Pinaka-malakas na AI pang game code.","₱1,170/mo","AI • Code"],
+["Claude Pro","https://claude.ai","AI pang game story + code.","₱1,170/mo","AI • Story • Code"],
+["Gemini Advanced","https://gemini.google.com","Google AI Pro pang game.","₱1,170/mo","AI"],
+["Copilot Pro","https://github.com/features/copilot","AI code pang game.","₱580/mo","AI Code"],
+["Cursor Pro","https://www.cursor.com","AI code editor, pang game.","₱1,170/mo","AI Code"],
+["Replit Pro","https://replit.com","Code + Host Pro.","₱1,170/mo","Code • Host"],
+["Vercel Pro","https://vercel.com","Host Pro, mabilis.","₱1,170/mo","Host • Pro"],
+["Netlify Pro","https://www.netlify.com","Host Pro.","₱1,170/mo","Host • Pro"],
+["AWS GameLift","https://aws.amazon.com/gamelift/","Server pang multiplayer.","₱5,800/mo","Server"],
+["Azure PlayFab","https://azure.microsoft.com/en-us/products/playfab","Microsoft game backend.","₱5,800/mo","Backend"],
+["Google Cloud Game","https://cloud.google.com/solutions/gaming","Google game server.","₱5,800/mo","Server"],
+["Roblox Premium","https://www.roblox.com/premium/membership","Roblox Pro, pwede mag-earn.","₱290/mo","3D • Earn"],
+["Minecraft Realms","https://www.minecraft.net/en-us/realms","Minecraft server.","₱460/mo","3D • Server"],
+["Fortnite Crew","https://www.fortnite.com/crew","Fortnite Pro.","₱580/mo","3D • Pro"],
+["Rec Room Plus","https://recroom.com","Rec Room Pro.","₱460/mo","3D • Pro"],
+["VRChat Plus","https://vrchat.com","VR game Pro.","₱580/mo","VR • Pro"],
+["Meta Quest Pro","https://www.meta.com/quest/","VR headset + games.","₱29,000 one-time","VR • Hardware"],
+["Apple Vision Pro","https://www.apple.com/apple-vision-pro/","AR/VR Pro, pang realistic.","₱200,000 one-time","AR • VR • Pro"],
+["Pico 4 Pro","https://www.picoxr.com","VR headset Pro.","₱23,000 one-time","VR • Hardware"],
+["Houdini FX","https://www.sidefx.com/products/houdini/","Pro 3D effects, pang AAA.","₱11,700/yr","3D • AAA"],
+["Maya","https://www.autodesk.com/products/maya/overview","Pro 3D, pang movie game.","₱11,700/mo","3D • Pro"],
+["3ds Max","https://www.autodesk.com/products/3ds-max/overview","Pro 3D.","₱11,700/mo","3D • Pro"],
+["ZBrush","https://www.maxon.net/en/zbrush","Pro 3D sculpt pang Shokoy.","₱2,300/mo","3D • Sculpt"],
+["Substance 3D","https://www.adobe.com/products/substance3d.html","Pro 3D texture, realistic.","₱2,900/mo","3D • Texture"],
+["Marvelous Designer","https://www.marvelousdesigner.com","Pro damit pang characters.","₱2,900/mo","3D • Clothes"],
+["World Creator","https://www.world-creator.com","Pro world, pang Star City.","₱11,700 one-time","World • Pro"],
+["Gaea","https://quadspinner.com","Pro terrain, realistic bundok.","₱11,700 one-time","Terrain"],
+["Terragen","https://planetside.co.uk","Pro realistic world.","₱23,000 one-time","World • Realistic"],
+["SpeedTree","https://store.speedtree.com","Pro puno pang game world.","₱1,100/mo","Nature • Pro"],
+["Quixel Megascans","https://quixel.com/megascans","Realistic 3D assets, pang AAA.","₱1,100/mo","Assets • Realistic"],
+["ArtStation Pro","https://www.artstation.com","Pro portfolio pang game artist.","₱350/mo","Portfolio"],
+["Skillshare Pro","https://www.skillshare.com","Learn game dev, Pro.","₱880/mo","Learn"],
+["Udemy Pro","https://www.udemy.com","Learn game dev courses.","₱580/course","Learn"],
+["Coursera Plus","https://www.coursera.org","Learn game dev, Pro.","₱3,500/mo","Learn"],
+["Pluralsight","https://www.pluralsight.com","Learn game dev Pro.","₱1,700/mo","Learn"],
+["Domestika Pro","https://www.domestika.org","Learn art Pro.","₱580/mo","Learn"],
+["MasterClass","https://www.masterclass.com","Learn from pros.","₱1,100/mo","Learn"],
+["Fiverr Pro","https://www.fiverr.com","Hire artist pang game.","₱2,900/project","Hire"],
+["Upwork Pro","https://www.upwork.com","Hire dev pang game.","₱2,900/project","Hire"],
+["MrBeast Ball 2","https://shop.ball2.ai","MrBeast Text-to-Game Ball!","₱4,040 one-time","MrBeast • Text-to-Game"]
+];
+
+function openSecurityDialog(name, url, tier) {
+  const id = `${tier}::${name}`;
+  const isVisited = visitedSet.has(id);
+  selectedApp = { id, name, url, tier, isVisited };
+
+  const modal = document.getElementById('secModal');
+  const box = document.getElementById('modalBox');
+  const icon = document.getElementById('modalIcon');
+  const title = document.getElementById('modalTitle');
+  const desc = document.getElementById('modalDesc');
+  const actions = document.getElementById('modalActions');
+  const input = document.getElementById('passInput');
+  const err = document.getElementById('modalErr');
+
+  input.value = '';
+  err.innerText = '';
+
+  if (isVisited) {
+    box.classList.add('ocean-border');
+    icon.innerText = '🌊🔐';
+    title.innerText = `VISITED: ${name}`;
+    desc.innerText = 'Password required to re-open link OR remove Neon Ocean Green status.';
+    actions.innerHTML = `
+      <button class="btn-unlock" onclick="verifyAction('open')">🚀 OPEN LINK</button>
+      <button class="btn-unvisit" onclick="verifyAction('unvisit')">🧹 UNVISIT</button>
+    `;
+  } else {
+    box.classList.remove('ocean-border');
+    icon.innerText = '🔐';
+    title.innerText = `LOCKED: ${name}`;
+    desc.innerText = 'Enter password to unlock and permanently mark as Ocean Green.';
+    actions.innerHTML = `
+      <button class="btn-unlock" onclick="verifyAction('open')">🔓 UNLOCK & VISIT</button>
+    `;
+  }
+
+  modal.classList.add('active');
+  setTimeout(() => input.focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('secModal').classList.remove('active');
+  selectedApp = null;
+}
+
+function verifyAction(mode) {
+  if (!selectedApp) return;
+  const input = document.getElementById('passInput');
+  const err = document.getElementById('modalErr');
+  const box = document.getElementById('modalBox');
+  const typed = input.value;
+
+  if (!typed) {
+    err.innerText = '⚠️ Please enter your password first!';
+    box.classList.remove('shake');
+    void box.offsetWidth;
+    box.classList.add('shake');
+    return;
+  }
+
+  if (!isValidPass(typed)) {
+    err.innerText = '❌ INCORRECT PASSWORD! Access Denied.';
+    input.value = '';
+    box.classList.remove('shake');
+    void box.offsetWidth;
+    box.classList.add('shake');
+    return;
+  }
+
+  if (mode === 'open') {
+    visitedSet.add(selectedApp.id);
+    saveVisited();
+    const targetUrl = selectedApp.url;
+    closeModal();
+    render();
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  } else if (mode === 'unvisit') {
+    visitedSet.delete(selectedApp.id);
+    saveVisited();
+    closeModal();
+    render();
+  }
+}
+
+function render(){
+  let list=[];
+  if(filter==='all') list=[...freeList.map(x=>[...x,'free']),...paidList.map(x=>[...x,'paid'])];
+  if(filter==='free') list=freeList.map(x=>[...x,'free']);
+  if(filter==='paid') list=paidList.map(x=>[...x,'paid']);
+  let q=document.getElementById('search').value.toLowerCase();
+  list=list.filter(x=>x.join(' ').toLowerCase().includes(q));
+  document.getElementById('count').innerText=`Showing ${list.length} AI • Visited (Ocean Green): ${visitedSet.size} • Search: ${q||'All'}`;
+  
+  document.getElementById('grid').innerHTML=list.map((x,i)=>{
+    const id = `${x[5]}::${x[0]}`;
+    const isVisited = visitedSet.has(id);
+    const safeName = x[0].replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const safeUrl = x[1].replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `
+      <div class="card ${x[5]} ${isVisited ? 'visited' : ''}" onclick="openSecurityDialog('${safeName}','${safeUrl}','${x[5]}')">
+        <div>
+          <span class="badge">${x[5]==='free'?'🟢 FREE':'🟡 PAID'}</span>
+          <div style="font-size:28px">${isVisited ? '🌊' : (x[5]==='free'?'🆓':'💰')}</div>
+          ${isVisited ? '<div class="visited-tag">🌊 PERMANENTLY VISITED</div>' : ''}
+          <h3>${i+1}. ${x[0]}</h3>
+          <p>${x[2]}</p>
+        </div>
+        <div>
+          <div class="price">${x[3]}</div>
+          <div>${x[4].split(' • ').map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+          <div class="open-btn">${isVisited ? '🔓 RE-VERIFY TO OPEN' : '🔒 UNLOCK'} → ${x[0]}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+render();
+</script>
+</body>
+</html>
